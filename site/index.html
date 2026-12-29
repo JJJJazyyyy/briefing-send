@@ -28,6 +28,7 @@ h1{font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.035em}h2{font
 .im{position:relative;flex:none;width:122px;height:195px;border-radius:14px;overflow:hidden;background:var(--card);transition:opacity .15s}.im img{width:100%;height:100%;object-fit:cover;display:block}
 .im[aria-pressed=false]{opacity:.66}.im[aria-pressed=true]{box-shadow:0 0 0 3px var(--co)}
 .ck{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.5);color:var(--ink);padding:4px}.ck svg{display:none;width:100%;height:100%}[aria-pressed=true]>.ck,[aria-checked=true]>.ck{background:var(--co);border-color:var(--co)}[aria-pressed=true]>.ck svg,[aria-checked=true]>.ck svg{display:block}
+.tl{position:relative;flex:none}.zo{position:absolute;right:0;top:0;width:46px;height:46px;display:grid;place-items:center;color:#fff}.zo span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(10,11,13,.72)}.zo svg{width:20px;height:20px}@media (hover:hover){.zo:hover span{background:var(--co);color:var(--ink)}}
 .add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--sub);font-weight:600;cursor:pointer}.add svg{width:30px;height:30px}.add:focus-within{outline:3px solid #fff}.add input{position:absolute;opacity:0;width:1px;height:1px}
 .ment{padding:12px 0 14px;border-bottom:1px solid var(--line)}.ment p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ment i,.g small{font-style:normal;color:var(--sub)}
 .g{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.g>div{flex:1;min-width:0}.g b{font-size:21px}.g b small{font-size:21px;font-weight:500}.g p{font-size:16px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -58,7 +59,7 @@ textarea{display:block;width:100%;background:#0f1013;border:1.5px solid #4a4e57;
 const $=(s,r=document)=>r.querySelector(s), app=$('#app');
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname), DATA=LOCAL?'../data/':DATA_URL;
 const V=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${x||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={ck:V('M5 12.5l4.6 4.6L19 7.5',3.4),plus:V('M12 5v14M5 12h14'),del:V('M6 6l12 12M18 6L6 18'),dn:V('M12 4v11M7 10.5l5 5 5-5M5 20h14'),star:V('M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 17l-5.5 2.9 1.2-6.1L3.2 9.6l6.1-.8z')};
+const I={ck:V('M5 12.5l4.6 4.6L19 7.5',3.4),plus:V('M12 5v14M5 12h14'),del:V('M6 6l12 12M18 6L6 18'),zo:V('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3L20 20M10.5 7.8v5.4M7.8 10.5h5.4',2.2),dn:V('M12 4v11M7 10.5l5 5 5-5M5 20h14'),star:V('M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 17l-5.5 2.9 1.2-6.1L3.2 9.6l6.1-.8z')};
 // 화면 조각 만들기. 이름·멘트 같은 글은 항상 글자로만 넣는다(코드로 실행되지 않게).
 function el(t,a={},...c){const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='on')e.onclick=v;else if(k==='svg')e.innerHTML=v;else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e}
 const now=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
@@ -131,7 +132,11 @@ function manage(){
 async function down(l){if(!l.length)return toast('내려받을 이미지를 먼저 골라 주세요.');
   try{const f=await Promise.all(l.map(ready));for(const x of f){const u=URL.createObjectURL(x),a=el('a',{href:u,download:x.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);if(f.length>1)await new Promise(r=>setTimeout(r,350))}toast(`${f.length}장을 내려받았어요.`)}catch{toast('이미지를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}}
 const dlt=()=>{const n=sel().length;return n?`고른 이미지 ${n}장 내려받기`:'이미지를 고르면 내려받을 수 있어요'};
-function view(){const l=pics;if(!l.length)return;const d=sheet('크게 보기',[el('button',{class:'x',on:()=>d.close()},'닫기'),el('div',{class:'vs',tabindex:'0'},l.map(p=>el('div',{},el('figure',{},el('img',{src:p.src,alt:p.name+' 이미지'}),el('button',{class:'bt dl',on:()=>down([p])},el('span',{svg:I.dn,style:'display:flex'}),'이 이미지 내려받기')))))],'vw')}
+function view(at=0){const l=pics;if(!l.length)return;const d=sheet('크게 보기',[el('button',{class:'x',on:()=>d.close()},'닫기'),el('div',{class:'vs',tabindex:'0'},l.map(p=>el('div',{},el('figure',{},el('img',{src:p.src,alt:p.name+' 이미지'}),el('button',{class:'bt dl',on:()=>down([p])},el('span',{svg:I.dn,style:'display:flex'}),'이 이미지 내려받기')))))],'vw');
+  const s=$('.vs',d),step=()=>s.firstChild.offsetWidth;s.scrollLeft=at*step();s.focus({preventScroll:true});let t=0,to=null,lock=0;   // 휠을 굴리면 한 장씩 옆으로
+  const go=n=>{const w=step(),max=Math.round((s.scrollWidth-s.clientWidth)/w),c=to??Math.round(s.scrollLeft/w);to=Math.max(0,Math.min(max,c+n));s.scrollTo({left:to*w,behavior:'smooth'});clearTimeout(t);t=setTimeout(()=>to=null,450)};
+  s.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();if(e.timeStamp<lock||!e.deltaY)return;lock=e.timeStamp+160;go(Math.sign(e.deltaY))},{passive:false});
+  d.addEventListener('keydown',e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(n){e.preventDefault();go(n)}})}
 function gallery(e){const f=[...e.target.files].filter(x=>x.type.startsWith('image/'));e.target.value='';pics.push(...f.map(x=>({own:1,on:true,file:x,name:'내 사진',src:URL.createObjectURL(x)})));pics.forEach(p=>p.thumb??=p.src);draw();const s=$('.strip');s.scrollLeft=s.scrollWidth}
 
 /* 첫 화면 */
@@ -144,8 +149,8 @@ function draw(){
     B&&!B.sample&&B.date!==now()&&el('p',{class:'note'},el('b',{},'오늘 브리핑이 아직 없어요. '),`지금 보이는 것은 ${day(B.date)} 이미지예요.`),
     !B&&el('p',{class:'note'},el('b',{},'브리핑을 불러오지 못했어요. '),'인터넷을 확인해 주세요.',el('button',{class:'lk',on:start},'다시 불러오기')),
     inapp&&el('p',{class:'note'},el('b',{},'크롬이나 사파리로 열어 주세요. '),'지금 화면에서는 명단이 사라지거나 보내기가 안 될 수 있어요.',el('button',{class:'lk',on:()=>{copy(location.href);toast('주소를 복사했어요. 크롬이나 사파리에 붙여 넣으세요.')}},'주소 복사하기')),
-    el('div',{class:'row'},el('h1',{},'오늘 보낼 이미지'),pics.length?el('button',{class:'lk',on:view},'크게 보기'):''),
-    el('div',{class:'strip'},pics.map(p=>el('button',{class:'im','aria-pressed':String(p.on),'aria-label':p.name+' 이미지',on:e=>{p.on=!p.on;e.currentTarget.setAttribute('aria-pressed',p.on);const t=$('.dl.pc');t.disabled=!sel().length;t.lastChild.textContent=dlt();if(p.on)ready(p).catch(()=>{})}},el('img',{src:p.thumb,alt:'',loading:'lazy'}),el('span',{class:'ck',svg:I.ck}))),
+    el('div',{class:'row'},el('h1',{},'오늘 보낼 이미지')),
+    el('div',{class:'strip'},pics.map((p,x)=>el('div',{class:'tl'},el('button',{class:'im','aria-pressed':String(p.on),'aria-label':p.name+' 이미지',on:e=>{p.on=!p.on;e.currentTarget.setAttribute('aria-pressed',p.on);const t=$('.dl.pc');t.disabled=!sel().length;t.lastChild.textContent=dlt();if(p.on)ready(p).catch(()=>{})}},el('img',{src:p.thumb,alt:'',loading:'lazy'}),el('span',{class:'ck',svg:I.ck})),el('button',{class:'zo','aria-label':p.name+' 크게 보기',on:()=>view(x)},el('span',{svg:I.zo})))),
       el('label',{class:'im add'},el('span',{svg:I.plus}),'사진 추가',el('input',{type:'file',accept:'image/*',multiple:true}))),
     el('button',{class:'bt dl pc',disabled:!n,on:()=>down(sel())},el('span',{svg:I.dn,style:'display:flex'}),el('span',{},dlt())),
     B&&el('div',{class:'row ment'},el('p',{},el('i',{},'멘트'),'\u00a0 '+(ment||'없음')),el('button',{class:'lk',on:pick},'바꾸기')),
